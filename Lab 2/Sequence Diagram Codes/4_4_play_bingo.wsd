@@ -1,0 +1,51 @@
+@startuml Playing BinGo
+actor User
+
+boundary BinGoUI
+control BinGoController
+entity BinGoBoard
+entity Objective
+control PointsController
+entity Points
+
+User -> BinGoUI: openBinGo()
+activate BinGoUI
+BinGoUI -> BinGoController: requestBoard()
+activate BinGoController
+BinGoController -> BinGoBoard: loadBoard()
+activate BinGoBoard
+BinGoBoard --> BinGoController: board, progress
+deactivate BinGoBoard
+BinGoController --> BinGoUI: board, progress
+deactivate BinGoController
+BinGoUI --> User: display(board, progress)
+
+loop each objective
+    User -> BinGoUI: completeObjective(objectiveId)
+    BinGoUI -> BinGoController: updateProgress(user, board, objective)
+    activate BinGoController
+    BinGoController -> Objective: markComplete(user, board, objective)
+    activate Objective
+    Objective --> BinGoController: saved
+    deactivate Objective
+    BinGoController --> BinGoUI: board, progress
+    deactivate BinGoController
+end
+
+alt board complete
+    BinGoUI -> BinGoController: boardComplete(user, board, progress)
+    activate BinGoController
+    BinGoController -> PointsController: calculatePoints(board, progress)
+    activate PointsController
+    PointsController -> PointsController: points = calculatePoints(board, progress)
+    PointsController -> Points: store(points)
+    activate Points
+    Points --> PointsController: success
+    deactivate Points
+    PointsController --> BinGoController: points
+    deactivate PointsController
+    BinGoController --> BinGoUI: board, progress, points
+    deactivate BinGoController
+    BinGoUI --> User: display(board, progress, points)
+end
+@enduml

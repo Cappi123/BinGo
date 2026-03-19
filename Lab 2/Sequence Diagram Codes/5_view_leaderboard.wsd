@@ -1,0 +1,38 @@
+@startuml View Leaderboard
+actor User
+
+boundary LeaderboardUI
+control LeaderboardController
+entity LeaderboardEntry
+entity UserEntity
+
+User -> LeaderboardUI: access
+activate LeaderboardUI
+LeaderboardUI -> LeaderboardController: getLeaderboardEntries("month", page)
+activate LeaderboardController
+LeaderboardController -> LeaderboardEntry: getLeaderboardEntries("month", page)
+activate LeaderboardEntry
+LeaderboardEntry --> LeaderboardController: entries
+deactivate LeaderboardEntry
+LeaderboardController -> UserEntity: getCurrentUser()
+activate UserEntity
+UserEntity --> LeaderboardController: user data
+deactivate UserEntity
+LeaderboardController --> LeaderboardUI: leaderboard entries + user data
+deactivate LeaderboardController
+LeaderboardUI --> User: display rankings
+
+alt user switches timeframe
+    User -> LeaderboardUI: select "Yearly" or "All-time"
+    LeaderboardUI -> LeaderboardController: getLeaderboardEntries(timeframe, page)
+    activate LeaderboardController
+    LeaderboardController -> LeaderboardEntry: getLeaderboardEntries(timeframe, page)
+    activate LeaderboardEntry
+    LeaderboardEntry --> LeaderboardController: leaderboard entries
+    deactivate LeaderboardEntry
+    LeaderboardController --> LeaderboardUI: refreshed list
+    deactivate LeaderboardController
+    LeaderboardUI --> User: display new ranking
+    deactivate LeaderboardUI
+end
+@enduml

@@ -1,0 +1,382 @@
+---
+config:
+  layout: elk
+---
+classDiagram
+direction LR
+	class Startup {
+  		+Startup() //performs system initialization
+	}
+    class App {
+	    +App() ReactNode
+    }
+    class PublicLayout {
+	    +PublicLayout(children) ReactNode
+    }
+    class PrivateLayout {
+	    +PrivateLayout(children) ReactNode
+    }
+    class AppShell {
+	    -center: boolean
+	    -narrow: boolean
+	    -bottomNav: ReactNode
+	    +AppShell(children, bottomNav, center, narrow) ReactNode
+    }
+    class PublicNavBar {
+	    +PublicNavBar() ReactNode
+    }
+    class PrivateNavBar {
+	    +PrivateNavBar() ReactNode
+    }
+    class PublicHome {
+	    +PublicHome() ReactNode
+    }
+    class PublicMap {
+	    -selectedBinId: string
+	    -query: string
+	    +PublicMap() ReactNode
+	    +onSelectBin(id: string) void
+    }
+    class PrivateMap {
+	    +PrivateMap() ReactNode
+    }
+    class EventsPage {
+	    -q: string
+	    -filters: any
+	    +EventsPage() ReactNode
+	    +onRegister(eventId: string) Promise
+	    +onUnregister(eventId: string) Promise
+    }
+    class ChallengesPage {
+	    +ChallengesPage() ReactNode
+    }
+    class BingoPage {
+	    +BingoPage() ReactNode
+    }
+    class MinigamePage {
+	    +MinigamePage() ReactNode
+    }
+    class LeaderboardPage {
+	    +LeaderboardPage() ReactNode
+    }
+    class RecyclingLogPage {
+	    +RecyclingLogPage() ReactNode
+	    +onSubmit(entry: RecyclingLogEntryDTO) Promise
+    }
+    class LoginPage {
+	    +LoginPage() ReactNode
+    }
+    class SignupPage {
+	    +SignupPage() ReactNode
+    }
+    class MapView {
+	    -center: LatLng
+	    -zoom: number
+	    -markers: BinDTO[]
+	    +MapView(center, markers, onPick) ReactNode
+	    +fitToMarkers(markers: BinDTO[]) void
+    }
+    class LocReqPrompt {
+	    +LocReqPrompt(onAllow, onDeny) ReactNode
+    }
+    class LocationRequest {
+	    +LocationRequest() ReactNode
+    }
+    class RecyclingLogForm {
+	    -quantity: number
+	    -wasteTypeId: string
+	    -binId: string
+	    +RecyclingLogForm(onSubmit) ReactNode
+	    +reset() void
+    }
+    class EventCard {
+	    +EventCard(event, onRegister, onUnregister) ReactNode
+    }
+    class LeaderboardTable {
+	    +LeaderboardTable(rows) ReactNode
+    }
+    class BingoBoard {
+	    +BingoBoard(card, progress) ReactNode
+    }
+    class MinigameWidget {
+	    +MinigameWidget(game) ReactNode
+    }
+    class BinCard {
+	    +BinCard(bin) ReactNode
+    }
+    class AuthProvider {
+	    -token: string
+	    -user: AuthUserDTO
+	    +AuthProvider(children) ReactNode
+    }
+    class AuthContext {
+	    -token: string
+	    -user: AuthUserDTO
+	    +login(email: string, password: string) Promise
+	    +signup(email: string, password: string) Promise
+	    +logout() void
+	    +getToken() string
+	    +getUser() AuthUserDTO
+    }
+    class useAuth {
+	    +useAuth() : AuthContext
+    }
+    class ApiClient {
+	    -baseURL: string
+	    -getAuthToken:() => string
+	    +get(path: string, cfg?) Promise
+	    +post(path: string, data: any, cfg?) Promise
+	    +put(path: string, data: any, cfg?) Promise
+	    +delete(path: string, cfg?) Promise
+    }
+    class Geo {
+	    +DEFAULT_BIN_name: string
+	    +DEFAULT_BIN_coords: LatLng
+	    +LS_KEYS_logs: string
+	    +LS_KEYS_pointsMonthly: string
+	    +LS_KEYS_pointsYearly: string
+	    +LS_KEYS_pointsAll: string
+	    +LS_KEYS_lastValidatedBin: string
+	    +distanceMeters(a: LatLng, b: LatLng) number
+	    +readLS(key: string, fallback: any) any
+	    +writeLS(key: string, value: any) void
+    }
+    class LatLng {
+	    -lat: number
+	    -lng: number
+	    +LatLng(lat:number, lng:number)
+    }
+    class BinsService {
+	    +list(params?) Promise
+	    +nearby(lat:number, lng:number, distanceKm:number) Promise
+	    +geojson() Promise
+    }
+    class EventsService {
+	    +list(params?) Promise
+	    +register(eventId: string) Promise
+	    +unregister(eventId: string) Promise
+	    +mine() Promise
+    }
+    class GamesService {
+	    +bingoCard() Promise
+	    +progress() Promise
+	    +minigames() Promise
+	    +startSession(minigameId: string) Promise
+    }
+    class LogsService {
+	    +createLog(entry: RecyclingLogEntryDTO) Promise
+	    +listByUser() Promise
+    }
+    class LeaderboardService {
+	    +monthly() Promise
+	    +yearly() Promise
+	    +allTime() Promise
+    }
+    class PointsService {
+	    +history() Promise
+    }
+    class AuthService {
+	    +login(email:string, password:string) Promise
+	    +signup(email:string, password:string) Promise
+	    +profile() Promise
+    }
+    class BinDTO {
+	    -id: string
+	    -name: string
+	    -description: string
+	    -hyperlink: string
+	    -brand: string
+	    -bin_type: string
+	    -collection_method: string
+	    -address_block_house_number: string
+	    -address_building_name: string
+	    -address_street_name: string
+	    -address_postal_code: string
+	    -longitude: number
+	    -latitude: number
+	    -distance: number
+	    -waste_types: WasteTypeDTO[]
+    }
+    class WasteTypeDTO {
+	    -id: string
+	    -name: string
+    }
+    class EventDTO {
+	    -id: string
+	    -name: string
+	    -description: string
+	    -start_date: string
+	    -end_date: string
+	    -points_awarded: number
+	    -location: string
+	    -location_url: string
+	    -max_participants: number
+	    -registration_deadline: string
+	    -is_active: boolean
+	    -current_registration_count: number
+	    -is_full: boolean
+	    -available_spots: number
+	    -user_registered: boolean
+    }
+    class EventRegistrationDTO {
+	    -id: string
+	    -event: EventDTO
+	    -user: string
+	    -registration_date: string
+	    -is_active: boolean
+	    -attendance: boolean
+	    -notes: string
+    }
+    class BingoCardDTO {
+	    -id: string
+	    -title: string
+	    -grid_size: number
+	    -start_date: string
+	    -end_date: string
+	    -squares: BingoSquareDTO[]
+    }
+    class BingoSquareDTO {
+	    -id: string
+	    -card: string
+	    -row: number
+	    -column: number
+	    -category: string
+	    -subcategory: string
+	    -target: number
+	    -description: string
+	    -is_free_space: boolean
+    }
+    class UserBingoCardDTO {
+	    -id: string
+	    -user: string
+	    -card: BingoCardDTO
+	    -enrolled_at: string
+	    -completed_at: string
+	    -is_winner: boolean
+	    -total_progress: number
+	    -points_awarded: number
+    }
+    class UserBingoSquareDTO {
+	    -id: string
+	    -user_card: UserBingoCardDTO
+	    -square: BingoSquareDTO
+	    -progress: number
+	    -target: number
+	    -completed_at: string
+	    -is_completed: boolean
+    }
+    class MinigameDTO {
+	    -id: string
+	    -name: string
+	    -level: string
+	    -description: string
+	    -default_points_reward: number
+	    -is_active: boolean
+    }
+    class MinigameSessionDTO {
+	    -id: string
+	    -user: string
+	    -minigame: MinigameDTO
+	    -score: number
+	    -points_awarded: number
+    }
+    class HistoryDTO {
+	    -id: string
+	    -user: string
+	    -points: number
+	    -action: "recycling"|"minigame"|"event"|"bingo"|"rank"
+	    -related_object_id: string
+	    -description: string
+    }
+    class RecyclingLogDTO {
+	    -id: string
+	    -user: string
+	    -bin: BinDTO
+	    -total_points: number
+	    -entries: RecyclingLogEntryDTO[]
+    }
+    class RecyclingLogEntryDTO {
+	    -id: string
+	    -recycling_log: string
+	    -waste_type: WasteTypeDTO
+	    -quantity: number
+	    -points: number
+	    -bin: string
+    }
+    class LeaderboardRowDTO {
+	    -rank: number
+	    -user: string
+	    -points: number
+    }
+    class AuthTokenDTO {
+	    -access_token: string
+	    -token_type: string
+    }
+    class AuthUserDTO {
+	    -id: string
+	    -email: string
+    }
+
+    App --> PublicLayout : renders
+    App --> PrivateLayout : renders
+    PublicLayout --> PublicNavBar : uses
+    PublicLayout --> AppShell : wraps
+    PrivateLayout --> PrivateNavBar : uses
+    PrivateLayout --> AppShell : wraps
+    PrivateLayout ..> AuthContext : guards
+    PublicMap --> MapView : uses
+    PublicMap --> LocReqPrompt : may show
+    PrivateMap --> MapView : uses
+    RecyclingLogPage --> RecyclingLogForm : uses
+    EventsPage --> EventCard : lists
+    LeaderboardPage --> LeaderboardTable : shows
+    BingoPage --> BingoBoard : shows
+    MinigamePage --> MinigameWidget : shows
+    PublicHome --> BinCard : featured
+    PublicMap ..> BinsService : fetches bins/nearby
+    PrivateMap ..> BinsService : fetches bins
+    EventsPage ..> EventsService : list/register/unregister
+    BingoPage ..> GamesService : card & progress
+    MinigamePage ..> GamesService : list/start
+    RecyclingLogPage ..> LogsService : create/list
+    LeaderboardPage ..> LeaderboardService : monthly/yearly/all
+    PublicHome ..> PointsService : history (optional)
+    MapView ..> BinDTO : markers
+    BinCard ..> BinDTO : props
+    EventCard ..> EventDTO : props
+    BingoBoard ..> BingoCardDTO : props
+    BingoBoard ..> UserBingoCardDTO : progress
+    MinigameWidget ..> MinigameDTO : props
+    LeaderboardTable ..> LeaderboardRowDTO : rows
+    RecyclingLogForm ..> RecyclingLogEntryDTO : submit
+    BinsService ..> ApiClient : HTTP
+    BinsService ..> BinDTO : returns
+    EventsService ..> ApiClient : HTTP
+    EventsService ..> EventDTO : returns
+    EventsService ..> EventRegistrationDTO : returns
+    GamesService ..> ApiClient : HTTP
+    GamesService ..> BingoCardDTO : returns
+    GamesService ..> UserBingoCardDTO : returns
+    GamesService ..> MinigameDTO : returns
+    GamesService ..> MinigameSessionDTO : returns
+    LogsService ..> ApiClient : HTTP
+    LogsService ..> RecyclingLogDTO : returns
+    LogsService ..> RecyclingLogEntryDTO : takes
+    LeaderboardService ..> ApiClient : HTTP
+    LeaderboardService ..> LeaderboardRowDTO : returns
+    PointsService ..> ApiClient : HTTP
+    PointsService ..> HistoryDTO : returns
+    AuthService ..> ApiClient : HTTP
+    AuthService ..> AuthTokenDTO : returns
+    AuthService ..> AuthUserDTO : returns
+    MapView ..> Geo : distance/LS utils
+    Geo ..> LatLng : uses
+    AuthProvider ..> AuthContext : provides
+    useAuth ..> AuthContext : consumes
+    LoginPage ..> useAuth : login
+    SignupPage ..> useAuth : signup
+    PrivateLayout ..> useAuth : protect routes
+	Startup --> ApiClient : initializes
+	Startup --> AuthContext : preloads
+	Startup --> Geo : configures
+	Startup --> App : mounts

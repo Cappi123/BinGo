@@ -1,0 +1,398 @@
+---
+config:
+  layout: elk
+---
+classDiagram
+direction LR
+    class ApiConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class BinsConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class BinAdmin {
+	    -list_display: Any
+    }
+    class BinFilter {
+	    -name: CharFilter
+	    -bin_type: CharFilter
+	    -brand: CharFilter
+	    -collection_method: CharFilter
+	    -waste_type: ModelMultipleChoiceFilter
+    }
+    class Bin {
+	    -id: UUIDField
+	    -name: CharField
+	    -description: TextField
+	    -hyperlink: URLField
+	    -brand: CharField
+	    -bin_type: CharField
+	    -collection_method: CharField
+	    -address_block_house_number: CharField
+	    -address_building_name: CharField
+	    -address_street_name: CharField
+	    -address_postal_code: CharField
+	    -land_x_address_point: DecimalField
+	    -land_y_address_point: DecimalField
+	    -longitude: DecimalField
+	    -latitude: DecimalField
+	    -location: PointField
+	    -inc_crc: CharField
+	    -fmel_upd_d: CharField
+	    +__str__() void
+    }
+    class WasteType {
+	    -name: CharField
+	    +__str__() void
+    }
+    class BinWasteType {
+	    -bin: ForeignKey
+	    -waste_type: ForeignKey
+    }
+    class BinSerializer {
+	    -waste_types: SerializerMethodField
+	    -distance: SerializerMethodField
+	    +get_waste_types(obj: any) void
+	    +get_distance(obj: any) void
+    }
+    class BinGeoSerializer {
+	    -waste_types: SerializerMethodField
+	    +get_waste_types(obj: any) void
+    }
+    class BinViewSet {
+	    +list(request: any) void
+	    +nearby(request: any) void
+    }
+    class EventsConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class Event {
+	    -id: UUIDField
+	    -name: CharField
+	    -description: TextField
+	    -start_date: DateTimeField
+	    -end_date: DateTimeField
+	    -points_awarded: PositiveIntegerField
+	    -location: CharField
+	    -location_url: URLField
+	    -max_participants: PositiveIntegerField
+	    -registration_deadline: DateTimeField
+	    -is_active: BooleanField
+	    +__str__() void
+	    +current_registration_count() void
+	    +is_full() void
+	    +available_spots() void
+    }
+    class EventRegistration {
+	    -id: UUIDField
+	    -event: ForeignKey
+	    -user: ForeignKey
+	    -registration_date: DateTimeField
+	    -is_active: BooleanField
+	    -attendance: BooleanField
+	    -notes: TextField
+	    +__str__() void
+    }
+    class EventAdmin {
+	    -list_display: Any
+	    -list_filter: Any
+	    -search_fields: Any
+	    -readonly_fields: Any
+	    -inlines: Any
+	    -fieldsets: Any
+	    -date_hierarchy: str
+	    -ordering: Any
+    }
+    class EventRegistrationAdmin {
+	    -list_display: Any
+	    -list_filter: Any
+	    -search_fields: Any
+	    -readonly_fields: Any
+	    -fieldsets: Any
+	    -date_hierarchy: str
+	    -ordering: Any
+	    +get_queryset(request: any) void
+    }
+    class EventRegistrationInline {
+	    -model: Any
+	    -extra: Any
+	    -readonly_fields: Any
+	    -can_delete: Any
+    }
+    class EventFilter {
+	    -name: CharFilter
+	    -is_active: BooleanFilter
+	    -start_date: DateFromToRangeFilter
+	    -end_date: DateFromToRangeFilter
+    }
+    class EventRegistrationFilter {
+	    -event: ModelChoiceFilter
+	    -user: ModelChoiceFilter
+	    -is_active: BooleanFilter
+	    -registration_date: DateFromToRangeFilter
+    }
+    class UserSerializer {
+	    +__init__() void
+    }
+    class EventRegistrationSerializer {
+	    -user: UserSerializer
+    }
+    class EventListSerializer {
+	    -current_registration_count: ReadOnlyField
+	    -is_full: ReadOnlyField
+	    -available_spots: ReadOnlyField
+	    -user_registered: SerializerMethodField
+	    +get_user_registered(obj: any) void
+    }
+    class EventSerializer {
+	    -current_registration_count: ReadOnlyField
+	    -is_full: ReadOnlyField
+	    -available_spots: ReadOnlyField
+	    -user_registered: SerializerMethodField
+	    +get_user_registered(obj: any) void
+    }
+    class EventRegistrationCreateSerializer {
+	    +create(validated_data: any) void
+	    +validate(attrs: any) void
+    }
+    class EventViewSet {
+	    +register(request: any, pk: any) void
+	    +unregister(request: any, pk: any) void
+	    +my(request: any) void
+	    +list(request: any) void
+	    +retrieve(request: any) void
+    }
+    class GamesConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class BingoCard {
+	    -id: UUIDField
+	    -title: CharField
+	    -grid_size: IntegerField
+	    -start_date: DateTimeField
+	    -end_date: DateTimeField
+	    +get_total_actions() void
+    }
+    class BingoSquare {
+	    -id: UUIDField
+	    -card: ForeignKey
+	    -row: IntegerField
+	    -column: IntegerField
+	    -category: CharField
+	    -subcategory: CharField
+	    -target: IntegerField
+	    -description: TextField
+	    -is_free_space: BooleanField
+	    +__str__() void
+    }
+    class UserBingoCard {
+	    -id: UUIDField
+	    -user: ForeignKey
+	    -card: ForeignKey
+	    -enrolled_at: DateTimeField
+	    -completed_at: DateTimeField
+	    -is_winner: BooleanField
+	    -total_progress: IntegerField
+	    -points_awarded: PositiveIntegerField
+	    +get_completion_percentage() void
+    }
+    class UserBingoSquare {
+	    -id: UUIDField
+	    -user_card: ForeignKey
+	    -square: ForeignKey
+	    -progress: IntegerField
+	    -target: IntegerField
+	    -completed_at: DateTimeField
+	    -is_completed: BooleanField
+	    +save(*args:any, **kwargs:any) void
+    }
+    class BingoEventLog {
+	    -id: UUIDField
+	    -user: ForeignKey
+	    -event_name: CharField
+	    -points_awarded: PositiveIntegerField
+	    -notes: TextField
+    }
+    class Minigame {
+	    -id: UUIDField
+	    -name: CharField
+	    -level: CharField
+	    -description: TextField
+	    -default_points_reward: IntegerField
+	    -is_active: BooleanField
+    }
+    class MinigameSession {
+	    -id: UUIDField
+	    -user: ForeignKey
+	    -minigame: ForeignKey
+	    -score: IntegerField
+	    -points_awarded: PositiveIntegerField
+	    +__str__() void
+    }
+    class LeaderboardConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class PointsConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class History {
+	    -id: UUIDField
+	    -user: ForeignKey
+	    -points: IntegerField
+	    -action: CharField
+	    -related_object_id: CharField
+	    -description: TextField
+	    +__str__() void
+    }
+    class RecyclingLogsConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class RecyclingLog {
+	    -id: UUIDField
+	    -user: ForeignKey
+	    -bin: ForeignKey
+	    -total_points: PositiveIntegerField
+	    +__str__() void
+    }
+    class RecyclingLogEntries {
+	    -id: UUIDField
+	    -recycling_log: ForeignKey
+	    -waste_type: ForeignKey
+	    -quantity: PositiveIntegerField
+	    -points: PositiveIntegerField
+	    +__str__() void
+    }
+    class UsersConfig {
+	    -default_auto_field: str
+	    -name: str
+    }
+    class SupabaseAuthBackend {
+	    +authenticate(request:any, **credentials:any) void
+	    +get_user(user_id:any) void
+    }
+    class SupabaseUser {
+	    -instance_id: UUIDField
+	    -id: UUIDField
+	    -aud: CharField
+	    -role: CharField
+	    -email: EmailField
+	    -encrypted_password: TextField
+	    -email_confirmed_at: DateTimeField
+	    -invited_at: DateTimeField
+	    -raw_app_meta_data: JSONField
+	    -raw_user_meta_data: JSONField
+	    -is_super_admin: BooleanField
+	    -created_at: DateTimeField
+	    -updated_at: DateTimeField
+	    -phone: CharField
+	    -phone_confirmed_at: DateTimeField
+	    -phone_change: CharField
+	    -phone_change_token: TextField
+	    -phone_change_sent_at: DateTimeField
+	    -confirmed_at: DateTimeField
+	    -email_change_token_current: TextField
+	    -email_change_confirm_status: IntegerField
+	    -banned_until: DateTimeField
+	    -reauthentication_token: TextField
+	    -reauthentication_sent_at: DateTimeField
+	    -is_sso_user: BooleanField
+	    -deleted_at: DateTimeField
+	    -is_anonymous: BooleanField
+	    +__str__() void
+    }
+    class User {
+	    +is_authenticated() void
+	    +is_anonymous() void
+	    +__str__() void
+    }
+
+    RecyclingLog "many" --> "1" User : user
+    RecyclingLog "many" --> "1" Bin : bin
+    RecyclingLogEntries "many" --> "1" RecyclingLog : recycling_log
+    RecyclingLogEntries "many" --> "1" WasteType : waste_type
+    BinWasteType "many" --> "1" Bin : bin
+    BinWasteType "many" --> "1" WasteType : waste_type
+    EventRegistration "many" --> "1" Event : event
+    EventRegistration "many" --> "1" User : user
+    UserBingoCard "many" --> "1" User : user
+    UserBingoCard "many" --> "1" BingoCard : card
+    UserBingoSquare "many" --> "1" UserBingoCard : user_card
+    UserBingoSquare "many" --> "1" BingoSquare : square
+    MinigameSession "many" --> "1" User : user
+    MinigameSession "many" --> "1" Minigame : minigame
+    BingoEventLog "many" --> "1" User : user
+    BinAdmin ..> Bin : manages
+    EventAdmin ..> Event : manages
+    EventRegistrationAdmin ..> EventRegistration : manages
+    EventRegistrationInline o-- EventRegistration : inline of
+    EventRegistrationInline ..> Event : parent
+    BinFilter ..> Bin : filters
+    EventFilter ..> Event : filters
+    EventRegistrationFilter ..> EventRegistration : filters
+    BinSerializer ..> Bin : serializes
+    BinSerializer ..> WasteType : derives waste_types
+    BinGeoSerializer ..> Bin : serializes
+    EventRegistrationSerializer ..> EventRegistration : serializes
+    EventRegistrationSerializer ..> UserSerializer : nests user
+    EventListSerializer ..> Event : serializes
+    EventSerializer ..> Event : serializes
+    EventRegistrationCreateSerializer ..> EventRegistration : creates/validates
+    UserSerializer ..> User : serializes
+    BinViewSet ..> BinSerializer : uses
+    BinViewSet ..> BinGeoSerializer : uses
+    BinViewSet ..> BinFilter : filters
+    BinViewSet ..> Bin : queryset
+    EventViewSet ..> EventSerializer : uses
+    EventViewSet ..> EventListSerializer : list view
+    EventViewSet ..> EventRegistrationCreateSerializer : register/unregister
+    EventViewSet ..> EventFilter : filters
+    EventViewSet ..> EventRegistrationFilter : filters
+    EventViewSet ..> Event : queryset
+    EventViewSet ..> EventRegistration : related ops
+    SupabaseAuthBackend ..> SupabaseUser : authenticates
+    SupabaseAuthBackend ..> User : returns
+    UsersConfig ..> SupabaseUser : app owns
+    UsersConfig ..> SupabaseAuthBackend : app wires
+    BinsConfig ..> Bin : app owns
+    BinsConfig ..> WasteType : app owns
+    BinsConfig ..> BinWasteType : app owns
+    BinsConfig ..> BinAdmin : registers
+    BinsConfig ..> BinSerializer : exposes
+    BinsConfig ..> BinGeoSerializer : exposes
+    BinsConfig ..> BinViewSet : exposes
+    EventsConfig ..> Event : app owns
+    EventsConfig ..> EventRegistration : app owns
+    EventsConfig ..> EventAdmin : registers
+    EventsConfig ..> EventRegistrationAdmin : registers
+    EventsConfig ..> EventRegistrationInline : registers
+    EventsConfig ..> EventFilter : exposes
+    EventsConfig ..> EventRegistrationFilter : exposes
+    EventsConfig ..> EventListSerializer : exposes
+    EventsConfig ..> EventSerializer : exposes
+    EventsConfig ..> EventRegistrationCreateSerializer : exposes
+    EventsConfig ..> EventViewSet : exposes
+    GamesConfig ..> BingoCard : app owns
+    GamesConfig ..> BingoSquare : app owns
+    GamesConfig ..> UserBingoCard : app owns
+    GamesConfig ..> UserBingoSquare : app owns
+    GamesConfig ..> BingoEventLog : app owns
+    GamesConfig ..> Minigame : app owns
+    GamesConfig ..> MinigameSession : app owns
+    PointsConfig ..> History : app owns
+    LeaderboardConfig ..> History : aggregates
+    RecyclingLogsConfig ..> RecyclingLog : app owns
+    RecyclingLogsConfig ..> RecyclingLogEntries : app owns
+    ApiConfig ..> UsersConfig : depends
+    ApiConfig ..> BinsConfig : depends
+    ApiConfig ..> EventsConfig : depends
+    ApiConfig ..> GamesConfig : depends
+    ApiConfig ..> PointsConfig : depends
+    ApiConfig ..> LeaderboardConfig : depends
+    ApiConfig ..> RecyclingLogsConfig : depends

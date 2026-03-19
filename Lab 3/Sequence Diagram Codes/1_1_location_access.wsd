@@ -1,0 +1,31 @@
+@startuml Granting Location Access
+actor User
+
+boundary HomepageUI
+control LocationAccessController
+entity PermissionSetting
+boundary "BrowserGeolocationAPI" as GeoAPI
+
+User -> HomepageUI: access
+activate HomepageUI
+HomepageUI -> User: requestLocationAccess()
+activate LocationAccessController
+
+alt User allows
+    ' User -> HomePageUI : allow ( necessary ) ?
+    LocationAccessController -> PermissionSetting: save(allow)
+    deactivate LocationAccessController
+    activate PermissionSetting
+    HomepageUI -> GeoAPI: getUserLocation()
+    activate GeoAPI
+    GeoAPI --> HomepageUI: coordinates
+    deactivate GeoAPI
+    HomepageUI --> User: location features enabled
+else User denies
+    activate LocationAccessController
+    LocationAccessController -> PermissionSetting: save(deny)
+    deactivate LocationAccessController
+    deactivate PermissionSetting
+    HomepageUI --> User: location features disabled
+end
+@enduml

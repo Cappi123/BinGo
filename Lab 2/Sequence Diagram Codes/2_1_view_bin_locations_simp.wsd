@@ -1,0 +1,56 @@
+@startuml View Bin Locations
+actor User
+
+boundary LocationsUI
+control BinController
+entity Bin
+control LocationAccessController
+entity PermissionSetting
+boundary GoogleMapsAPI
+boundary BinAPI
+
+
+User -> LocationsUI: access
+activate LocationsUI
+LocationsUI -> BinController: getBins()
+activate BinController
+BinController -> BinAPI : fetch Bins
+activate BinAPI
+BinAPI --> BinController: return Bins
+deactivate BinAPI
+BinController -> Bin: consolidate()
+activate Bin
+Bin --> BinController: consolidatedBins
+deactivate Bin
+BinController --> LocationsUI: return Bins
+deactivate BinController
+
+LocationsUI -> LocationAccessController: checkLocationPermission()
+activate LocationAccessController
+LocationAccessController -> PermissionSetting: getPermissionStatus()
+activate PermissionSetting
+PermissionSetting --> LocationAccessController: permissionStatus
+deactivate PermissionSetting
+LocationAccessController --> LocationsUI: permissionStatus
+deactivate LocationAccessController
+
+alt permissionStatus == "granted"
+    LocationsUI -> GoogleMapsAPI: initializeMap(consolidatedBins, userLocation)
+    activate GoogleMapsAPI
+else permissionStatus != "granted"
+    LocationsUI -> GoogleMapsAPI: initializeMap(consolidatedBins)
+end
+GoogleMapsAPI --> LocationsUI: mapReady
+deactivate GoogleMapsAPI
+
+LocationsUI --> User: display(Map)
+
+User -> LocationsUI: click(binMarker)
+LocationsUI -> BinController: getBinDetails()
+activate BinController
+BinController -> Bin: fetchDetails()
+deactivate BinController
+activate Bin
+Bin --> LocationsUI: bin info
+deactivate Bin
+@enduml

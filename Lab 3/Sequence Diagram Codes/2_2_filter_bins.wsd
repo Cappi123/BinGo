@@ -1,0 +1,20 @@
+@startuml Filter Bins On Map
+actor User
+
+boundary LocationsUI
+control BinLocationController
+entity Bin
+
+User -> LocationsUI: openFilter()
+activate LocationsUI
+LocationsUI -> BinLocationController: applyFilters(types)
+activate BinLocationController
+BinLocationController -> Bin: filterByType()
+activate Bin
+Bin --> BinLocationController: filtered list
+deactivate Bin
+BinLocationController --> LocationsUI: filtered bins
+deactivate BinLocationController
+LocationsUI --> User: show filtered bins
+deactivate LocationsUI
+@enduml

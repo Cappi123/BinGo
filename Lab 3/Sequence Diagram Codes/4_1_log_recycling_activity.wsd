@@ -1,0 +1,80 @@
+@startuml Log Recycling Activity
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam Shadowing false
+skinparam ParticipantPadding 20
+
+' participants
+actor "User" as User
+
+' interfaces
+boundary "RecylingLogUI" as LogUI
+boundary "BrowserGeolocationAPI" as GeoAPI
+boundary "LogActivityFormUI" as LogFormUI
+control "LocationController" as LocationController
+entity "BinLocations" as BinLocations
+control "RecyclingLogController" as LogController
+control "PointsController" as PointsController
+entity "RecyclingLogEntry" as RecyclingLogEntry
+entity "Points" as Points
+
+' interactions
+User -> LogUI: click log activity
+Activate LogUI
+LogUI -> GeoAPI: getCurrentLocation()
+activate GeoAPI
+GeoAPI --> LogUI: return(userCoordinates)
+deactivate GeoAPI
+LogUI -> LocationController: validate(userCoordinates)
+activate LocationController
+LocationController -> BinLocations: getClosestBin(userCoordinates)
+activate BinLocations
+BinLocations --> LocationController: closest bin data
+deactivate BinLocations
+LocationController -> LocationController: calculateDistance(userCoordinates, closestBinCoordinates)
+LocationController -> LocationController: is distance ≤ 10m?
+
+alt User distance to bin > 10m
+    LocationController --> LogUI: validation failed
+    LogUI -> User: display(errorMessage)
+else User distance to bin ≤ 10m
+    LocationController --> LogUI: validation successful
+    deactivate LocationController
+    LogUI -> LogFormUI: redirect(to=LogActivityFormUI, data=closestBinData)
+    Deactivate LogUI
+    Activate LogFormUI
+    LogFormUI -> LogFormUI: autoFill(closestBinData)
+    LogFormUI --> User: display(logForm)
+    User -> LogFormUI: input({materialType: itemCount})
+    LogFormUI -> LogFormUI: validate(inputData)
+    alt inputData invalid
+        LogFormUI --> User: display(errorMessage)
+    end
+    User -> LogFormUI: click submit
+    LogFormUI -> LogController: submitForm()
+
+    Activate LogController
+    LogController -> PointsController: calculatePoints(inputData)
+    activate PointsController
+    PointsController -> PointsController: points = sum(itemCount * pointPerItem)
+    PointsController -> Points: store(points)
+    activate Points
+    Points --> PointsController: success
+    deactivate Points
+    PointsController --> LogController: points
+    deactivate PointsController
+    LogController -> RecyclingLogEntry: createEntry(inputData, points)
+    activate RecyclingLogEntry
+    RecyclingLogEntry --> LogController: success
+    deactivate RecyclingLogEntry
+    LogController --> LogFormUI: success
+    Deactivate LogController
+    LogFormUI -> User: display(successMessage)
+    LogFormUI -> LogUI: redirect(to=RecylingLogUI)
+    Deactivate LogFormUI
+    Activate LogUI
+    LogUI --> User: Displays updated log details (Date, Items, Location, Points)
+    Deactivate LogUI
+end
+
+@enduml

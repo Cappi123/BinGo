@@ -1,0 +1,7 @@
+@contentType = application/json
+
+POST https://{{supabase_url}}/functions/v1/create-monthly-bingo-templ
+Content-Type: {{contentType}}
+apikey: {{supabase_anon_key}}
+authorization: Bearer {{supabase_anon_key}}
+x-cron-secret: {{cron_secret}}

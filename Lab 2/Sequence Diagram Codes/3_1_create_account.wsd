@@ -1,0 +1,62 @@
+@startuml Create Account
+actor User
+
+boundary SignupUI
+boundary LoginUI
+boundary OAuth
+control AccountController
+control Validator
+entity UserEntity
+
+User -> SignupUI: access
+activate SignupUI
+SignupUI --> User: display(signup_options)
+
+alt Email Signup
+    User -> SignupUI: input(email,password)
+    SignupUI -> SignupUI: validate(email,password)
+    alt frontend validation fails
+        SignupUI --> User: display(validationErrors)
+    else frontend validation successful
+        SignupUI -> AccountController: submit(email,password)
+        activate AccountController
+
+        activate Validator
+        AccountController -> Validator: validate(email,password)
+        Validator --> AccountController: validationResult
+        deactivate Validator
+        alt backend validation fails
+            AccountController --> SignupUI: validation errors
+            SignupUI --> User: display(validationErrors)
+        end
+        AccountController -> UserEntity: create(email, password)
+        activate UserEntity
+        UserEntity --> AccountController: account created
+        AccountController --> SignupUI: success message
+        deactivate UserEntity
+    deactivate AccountController
+    end
+
+else Google/Microsoft Signup
+    User -> SignupUI: click(google/microsoft)
+    SignupUI -> OAuth: redirect(to=oauthProvider)
+    activate OAuth
+    OAuth --> User: request OAuth permissions
+    User -> OAuth: grant permissions
+    OAuth --> SignupUI: OAuth token + user info
+    deactivate OAuth
+    SignupUI -> AccountController: submit(oauthToken, userInfo)
+    activate AccountController
+    activate UserEntity
+    AccountController -> UserEntity: create(oauthToken, userInfo)
+    UserEntity --> AccountController: account created
+    deactivate UserEntity
+    AccountController --> SignupUI: success messaage
+    deactivate AccountController
+end
+SignupUI --> User: display(successMessage)
+SignupUI -> LoginUI: redirect(to=login)
+activate LoginUI
+deactivate SignupUI
+deactivate LoginUI
+@enduml

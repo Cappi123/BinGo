@@ -1,0 +1,21 @@
+Test Case,Test Input,Expected Output,Actual Output
+INVALID-1,"lat=1.15, lng=103.8198, radius=1000, pageSize=10, pageNumber=0","Latitude just outside Singapore, 0 bins",SUCCESS: Found 0 bins
+INVALID-2,"lat=1.3521, lng=103.59, radius=1000, pageSize=10, pageNumber=0","Longitude just outside Singapore, 0 bins",SUCCESS: Found 0 bins
+INVALID-3,"lat=1.3521, lng=103.8198, radius=-100, pageSize=10, pageNumber=0","Only radius is invalid, 0 bins",SUCCESS: Found 0 bins
+INVALID-4,"lat=1.3521, lng=103.8198, radius=1000, pageSize=-5, pageNumber=0","Only page_size is invalid, 0 bins",ERROR: LIMIT must not be negative
+INVALID-5,"lat=1.3521, lng=103.8198, radius=1000, pageSize=10, pageNumber=-2","Only page_number is invalid, 0 bins",ERROR: OFFSET must not be negative
+VALID-LAT-1,"lat=1.16, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Latitude at Singapore southern boundary,SUCCESS: Found 0 bins
+VALID-LAT-2,"lat=1.47, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Latitude at Singapore northern boundary,"SUCCESS: Found 10 bins, Distance: 1499.4m - 1613.8m"
+VALID-LAT-3,"lat=1.3521, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Latitude at Singapore center (Marina Bay area),"SUCCESS: Found 10 bins, Distance: 1293.6m - 1461.4m"
+VALID-LNG-1,"lat=1.3521, lng=103.6, radius=5000, pageSize=10, pageNumber=0",Longitude at Singapore western boundary,SUCCESS: Found 0 bins
+VALID-LNG-2,"lat=1.3521, lng=104.04, radius=5000, pageSize=10, pageNumber=0",Longitude at Singapore eastern boundary,SUCCESS: Found 0 bins
+VALID-LNG-3,"lat=1.3521, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Longitude at Singapore center (Marina Bay area),"SUCCESS: Found 10 bins, Distance: 1293.6m - 1461.4m"
+VALID-RAD-1,"lat=1.3521, lng=103.8198, radius=1, pageSize=10, pageNumber=0",Radius at lower boundary (minimum practical distance),SUCCESS: Found 0 bins
+VALID-RAD-2,"lat=1.3521, lng=103.8198, radius=20000000, pageSize=100, pageNumber=0",Radius at upper boundary (very large distance),"SUCCESS: Found 100 bins, Distance: 1293.6m - 2701.4m"
+VALID-RAD-3,"lat=1.3521, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Radius at middle value (typical search radius),"SUCCESS: Found 10 bins, Distance: 1293.6m - 1461.4m"
+VALID-SIZE-1,"lat=1.3521, lng=103.8198, radius=10000, pageSize=1, pageNumber=0",Page size at lower boundary (minimum results),"SUCCESS: Found 1 bins, Distance: 1293.6m - 1293.6m"
+VALID-SIZE-2,"lat=1.3521, lng=103.8198, radius=50000, pageSize=1000, pageNumber=0",Page size at upper boundary (maximum practical results),"SUCCESS: Found 1000 bins, Distance: 1293.6m - 4496.6m"
+VALID-SIZE-3,"lat=1.3521, lng=103.8198, radius=10000, pageSize=50, pageNumber=0",Page size at middle value (typical page size),"SUCCESS: Found 50 bins, Distance: 1293.6m - 2243.5m"
+VALID-PAGE-1,"lat=1.3521, lng=103.8198, radius=5000, pageSize=10, pageNumber=0",Page number at lower boundary (first page),"SUCCESS: Found 10 bins, Distance: 1293.6m - 1461.4m"
+VALID-PAGE-2,"lat=1.3521, lng=103.8198, radius=50000, pageSize=10, pageNumber=100",Page number at high value (may return empty if beyond data),"SUCCESS: Found 10 bins, Distance: 4497.2m - 4519.8m"
+VALID-PAGE-3,"lat=1.3521, lng=103.8198, radius=10000, pageSize=10, pageNumber=5",Page number at middle value (typical pagination),"SUCCESS: Found 10 bins, Distance: 2255.0m - 2484.6m"

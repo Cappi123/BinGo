@@ -1,0 +1,65 @@
+@startuml User Login
+actor User
+
+boundary LoginUI
+boundary OAuth
+control AuthenticationController
+control AuthService
+control Validator
+entity UserEntity
+
+User -> LoginUI: access
+activate LoginUI
+LoginUI --> User: display(login_options)
+
+alt Email Login
+    User -> LoginUI: input(email,password)
+    LoginUI -> LoginUI: validate(email,password)
+    alt frontend validation fails
+        LoginUI --> User: display(validationErrors)
+    else frontend validation successful
+        LoginUI -> AuthenticationController: login(email,password)
+        activate AuthenticationController
+        activate AuthenticationController
+        activate AuthService
+
+        AuthenticationController -> AuthService: authenticate(email,password)
+        AuthService --> AuthenticationController: authResult
+        deactivate AuthService
+        alt authentication fails
+            AuthenticationController --> LoginUI: authentication failed
+            deactivate AuthenticationController
+            LoginUI --> User: display(authenticationError)
+        end
+    
+        AuthenticationController --> LoginUI: success message
+        deactivate AuthenticationController
+    end
+
+else Google/Microsoft Login
+    User -> LoginUI: click(google/microsoft)
+    LoginUI -> OAuth: redirect(to=oauthProvider)
+    activate OAuth
+    OAuth --> User: request OAuth permissions
+    User -> OAuth: grant permissions
+    OAuth --> LoginUI: OAuth token + user info
+    deactivate OAuth
+    LoginUI -> AuthenticationController: login(oauthToken, userInfo)
+    activate AuthenticationController
+    activate AuthenticationController
+    AuthenticationController -> UserEntity: getUser(oauthId)
+    activate UserEntity
+    UserEntity --> AuthenticationController: user data
+    deactivate UserEntity
+    alt user not found
+        AuthenticationController -> LoginUI: display("account not found, please sign up")
+        deactivate AuthenticationController
+    else user found
+        AuthenticationController --> LoginUI: success message
+        deactivate AuthenticationController
+    end
+end
+
+LoginUI --> User: display(successMessage)
+deactivate LoginUI
+@enduml

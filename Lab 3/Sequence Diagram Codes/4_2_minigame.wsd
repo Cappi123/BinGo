@@ -1,0 +1,81 @@
+@startuml Minigame
+
+actor User
+boundary MinigamesListUI
+boundary GameUI
+control GameController
+entity GameSession
+control PointsController
+entity Points
+
+User -> MinigamesListUI: access
+activate MinigamesListUI
+MinigamesListUI -> User: display(minigameOptions)
+
+User -> MinigamesListUI: select(minigame)
+MinigamesListUI -> GameUI: redirect(to=GameUI)
+deactivate MinigamesListUI
+
+activate GameUI
+GameUI -> User: display(minigameInstructions)
+User -> GameUI: start(minigame)
+GameUI -> GameController: start(minigame)
+activate GameController
+
+GameController -> GameSession: startNewGame()
+activate GameSession
+GameSession --> GameController: gameReady
+deactivate GameSession
+
+GameController --> GameUI: gameReady
+GameUI -> User: display(items, bins)
+
+loop for each item
+    User -> GameUI: dragAndDrop(item, bin)
+    GameUI -> GameController: checkAnswer(item, bin)
+    GameController -> GameSession: validateAnswer(item, bin)
+    activate GameSession
+    GameSession --> GameController: answerResult(isCorrect, tips)
+    deactivate GameSession
+
+    alt if answer is correct
+        GameController -> GameSession: incrementCorrectAnswers()
+        activate GameSession
+        GameSession --> GameController: correctAnswersCount
+        deactivate GameSession
+        GameController --> GameUI: correctAnswerMessage, tips
+        GameUI -> User: display(correctAnswerMessage, tips)
+    else incorrect
+        GameController --> GameUI: incorrectAnswerMessage, tips
+        GameUI -> User: display(incorrectAnswerMessage, tips)
+    end
+end
+
+GameController -> GameSession: endGame()
+activate GameSession
+GameSession --> GameController: gameEnded, gameSummary
+deactivate GameSession
+
+GameController --> GameUI: gameSummary
+GameUI -> User: display(gameSummary)
+
+alt first play of the day
+    GameController -> PointsController: awardPoints(correctAnswersCount)
+    activate PointsController
+    PointsController -> Points: updatePoints()
+    activate Points
+    Points --> PointsController: updated
+    deactivate Points
+    PointsController --> GameController: pointsAwarded
+    deactivate PointsController
+
+    GameController --> GameUI: pointsAwarded
+    GameUI -> User: display(pointsAwardedMessage)
+else replay same day
+    GameController --> GameUI: no points awarded
+    GameUI -> User: display(noPointsMessage)
+end
+
+deactivate GameController
+deactivate GameUI
+@enduml

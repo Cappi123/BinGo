@@ -1,0 +1,45 @@
+@startuml Search Bin Locations
+actor User
+
+boundary LocationsUI
+control SearchController
+entity BrowserGeolocationAPI as UserLocation
+entity Bin
+boundary GoogleMapsAPI
+
+User -> LocationsUI: click(searchBar)
+activate LocationsUI
+LocationsUI -> User: display(options=["Use Current Location"])
+
+alt User selects "Use Current Location"
+    LocationsUI -> UserLocation: getCurrentCoordinates()
+    activate UserLocation
+    UserLocation --> LocationsUI: user coordinates
+    deactivate UserLocation
+    LocationsUI -> SearchController: search(userCoordinates)
+    activate SearchController
+else User does not select "Use Current Location"
+    User --> LocationsUI: input postal code || neighbourhood
+    LocationsUI -> SearchController: search(input)
+    activate SearchController
+    SearchController -> GoogleMapsAPI: getCoordinates(input)
+    activate GoogleMapsAPI
+    GoogleMapsAPI --> SearchController: input coordinates
+    deactivate GoogleMapsAPI
+end
+
+SearchController -> Bin: findNearest(inputCoordinates)
+activate Bin
+Bin --> SearchController: nearest bins
+deactivate Bin
+SearchController --> LocationsUI: search results
+deactivate SearchController
+deactivate SearchController
+
+alt resultsCount > 0
+    LocationsUI --> User: display results
+else resultsCount == 0
+    LocationsUI --> User: "No results found"
+end
+deactivate LocationsUI
+@enduml

@@ -1,0 +1,11 @@
+@contentType = application/json
+
+# https://github.com/supabase/supabase-js/blob/ad49a57706b6878c5274ad4e939068b762e5bd5c/packages/core/auth-js/src/GoTrueClient.ts#L611-L618
+POST https://{{supabase_url}}/auth/v1/token?grant_type=password
+Content-Type: {{contentType}}
+apikey: {{supabase_anon_key}}
+
+{
+  "email": "{{supabase_user_email}}",
+  "password": "{{supabase_user_password}}"
+}

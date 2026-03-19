@@ -1,0 +1,56 @@
+@startuml View Bin Locations
+actor User
+
+boundary LocationsUI
+control BinController
+entity Bin
+control LocationAccessController
+entity PermissionSetting
+boundary GoogleMapsAPI
+boundary "Recycling Bin API (Gov)" as BlueBinAPI
+boundary "E-Waste Bin API (Gov)" as EWasteAPI
+boundary "Lighting Waste Bin API (Gov)" as LightingBinAPI
+
+User -> LocationsUI: access
+activate LocationsUI
+LocationsUI -> BinController: fetchAllBins()
+activate BinController
+BinController -> BlueBinAPI: getBlueBins()
+BinController -> EWasteAPI: getEWasteBins()
+BinController -> LightingBinAPI: getLightingBins()
+
+BlueBinAPI --> BinController: blueBins
+EWasteAPI --> BinController: ewasteBins
+LightingBinAPI --> BinController: lightingBins
+
+BinController -> Bin: consolidate()
+Bin --> BinController: allBins
+BinController --> LocationsUI: allBins
+deactivate BinController
+
+
+LocationsUI -> LocationAccessController: checkLocationPermission()
+activate LocationAccessController
+LocationAccessController -> PermissionSetting: getPermissionStatus()
+activate PermissionSetting
+PermissionSetting --> LocationAccessController: permissionStatus
+deactivate PermissionSetting
+LocationAccessController --> LocationsUI: permissionStatus
+deactivate LocationAccessController
+
+alt permissionStatus == "granted"
+    LocationsUI -> GoogleMapsAPI: initializeMap(allBins, userLocation)
+    activate GoogleMapsAPI
+else permissionStatus != "granted"
+    LocationsUI -> GoogleMapsAPI: initializeMap(allBins)
+end
+GoogleMapsAPI --> LocationsUI: mapReady
+deactivate GoogleMapsAPI
+
+LocationsUI --> User: display(Map)
+
+User -> LocationsUI: click(binMarker)
+LocationsUI -> BinController: getBinDetails()
+BinController -> Bin: fetchDetails()
+Bin --> LocationsUI: bin info
+@enduml

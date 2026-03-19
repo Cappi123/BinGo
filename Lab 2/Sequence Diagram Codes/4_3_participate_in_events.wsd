@@ -1,0 +1,59 @@
+@startuml Participating in Events
+actor User
+
+boundary EventsUI
+control EventController
+entity Event
+entity UserParticipation
+
+User -> EventsUI: access
+activate EventsUI
+EventsUI -> EventController: getAllEvents()
+activate EventController
+EventController -> Event: fetchEvents(category="ongoing", page=1)
+activate Event
+Event --> EventController: ongoing events
+deactivate Event
+EventController -> Event: fetchEvents(category="upcoming", page=1)
+activate Event
+Event --> EventController: upcoming events
+deactivate Event
+EventController -> Event: fetchEvents(category="completed", page=1)
+activate Event
+Event --> EventController: completed events
+deactivate Event
+
+EventController -> EventController: consolidate(allEvents)
+EventController --> EventsUI: consolidated events
+deactivate EventController
+EventsUI --> User: display(events)
+
+alt no events
+    EventsUI --> User: "No active events"
+end
+
+' I think we should split this into 2 parts for clarity
+
+User -> EventsUI: selectEvent(eventId)
+EventsUI -> EventController: getEventDetails(eventId)
+activate EventController
+EventController -> Event: fetchEventDetails(eventId)
+activate Event
+Event --> EventController: event details
+deactivate Event
+EventController --> EventsUI: event details
+deactivate EventController
+EventsUI --> User: display(event details)
+User -> EventsUI: register(eventId)
+activate EventController
+EventsUI -> EventController: register(eventId, userId)
+EventController -> UserParticipation: createParticipationRecord(eventId, userId)
+activate UserParticipation
+UserParticipation --> EventController: participation confirmation
+deactivate UserParticipation
+EventController --> EventsUI: registration confirmation
+deactivate EventController
+EventsUI --> User: display(registration confirmation)
+deactivate EventsUI
+
+@enduml

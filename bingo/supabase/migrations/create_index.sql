@@ -1,0 +1,1 @@
+create index if not exists bin_geo_index on public.bins_bin using GIST (location);

@@ -1,0 +1,73 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Let Tailwind drive layout; make the app full-bleed */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+:root {
+  /* Keep color-scheme hint only; avoid forcing bg/text here */
+  color-scheme: light dark;
+}
+
+/* Reset body so it doesn't center the entire app */
+body {
+  margin: 0;
+  display: block;          /* was: flex */
+  min-width: 0;            /* was: 320px */
+  min-height: 100%;        /* was: 100vh */
+  background: transparent; /* let Tailwind / components set background */
+  color: inherit;
+}
+
+/* Ensure the React root has no width/padding clamps */
+#root {
+  margin: 0;
+  padding: 0;
+}
+
+/* styles/globals.css or similar */
+.scrollbar-custom::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+  background: #f1f5f9; /* light gray track */
+  border-radius: 4px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  background-color: #10b981; /* emerald-500 */
+  border-radius: 4px;
+  border: 2px solid #f1f5f9;
+}
+
+/* Firefox */
+.scrollbar-custom {
+  scrollbar-width: thin;
+  scrollbar-color: #10b981 #f1f5f9;
+}
+
+/* Light mode autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset; /* bg-white */
+  -webkit-text-fill-color: #111827; /* text-gray-900 */
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Dark mode autofill */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #1e293b inset; /* match bg-slate-800 */
+  -webkit-text-fill-color: #f1f5f9; /* text-slate-100 */
+  transition: background-color 5000s ease-in-out 0s;
+}
